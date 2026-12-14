@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Idea to Playable Game in a Day: Tauhid Zaman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04060c; --bg2:#070b14; --elev:#0e1524; --elev2:#121b2e;
+  --text:#eef3ff; --soft:#c8d4ef; --muted:#93a0b8;
+  --pink:#ff2d87; --pink2:#ff6bab; --cyan:#3de7ff; --gold:#ffd166;
+  --line:#ffffff14; --line2:#ffffff24; --glow:#ff2d8747;
+  --display:"Orbitron","Plus Jakarta Sans",sans-serif;
+  --font:"Plus Jakarta Sans",system-ui,sans-serif;
+  --thai:"Noto Sans Thai","Plus Jakarta Sans",sans-serif;
+  --mono:"JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:var(--text);font-family:var(--font)}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{width:1920px;height:1080px;position:relative;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;padding:110px 128px 150px;display:none;flex-direction:column;overflow:hidden;
+  background:
+    radial-gradient(70% 45% at 12% -5%,#ff2d8733,#0000 55%),
+    radial-gradient(50% 40% at 92% 0%,#3de7ff1a,#0000 50%),
+    radial-gradient(55% 40% at 80% 105%,#ff2d8714,#0000 55%),
+    linear-gradient(#070b14,#04060c);}
+.slide::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:linear-gradient(#3de7ff0d 1px,#0000 1px),linear-gradient(90deg,#ff2d870a 1px,#0000 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 15%,#0000 72%);mask-image:radial-gradient(ellipse at 50% 40%,#000 15%,#0000 72%)}
+.slide.active{display:flex}
+.slide > *{position:relative}
+
+/* type */
+.kicker{font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--pink);margin:0 0 18px;display:flex;align-items:center;gap:18px}
+.kicker::before{content:"";width:44px;height:3px;background:var(--pink);box-shadow:0 0 14px var(--glow)}
+h1,h2{font-family:var(--display);font-weight:700;margin:0;letter-spacing:.01em;line-height:1.08}
+h2{font-size:68px}
+.th{font-family:var(--thai);color:var(--muted);font-size:34px;font-weight:500;margin:14px 0 0;line-height:1.4}
+.grad{color:var(--pink2)}
+.pink{color:var(--pink2)} .cyan{color:var(--cyan)} .gold{color:var(--gold)} .muted{color:var(--muted)}
+p{margin:0}
+.lead{font-size:40px;line-height:1.35;color:var(--soft);font-weight:500}
+.body{font-size:32px;line-height:1.45;color:var(--soft)}
+.small{font-size:26px;line-height:1.45;color:var(--muted)}
+.mono{font-family:var(--mono)}
+.head{margin-bottom:44px}
+.compact .card{padding:26px 32px}
+.compact .icon{font-size:40px;margin-bottom:10px}
+.compact .card .th{margin-top:6px}
+.grow{flex:1}
+
+/* footer */
+.foot{position:absolute;left:128px;right:128px;bottom:52px;display:flex;justify-content:space-between;align-items:center;font-size:22px;color:#5d6a84;font-family:var(--display);letter-spacing:.12em;text-transform:uppercase}
+.foot b{color:var(--pink);font-weight:600}
+
+/* cards */
+.grid{display:grid;gap:28px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)} .g5{grid-template-columns:repeat(5,1fr)}
+.card{background:linear-gradient(160deg,#ff2d8714,transparent 50%),var(--elev);border:1px solid var(--line);border-radius:22px;padding:34px 36px;position:relative}
+.card.c{background:linear-gradient(160deg,#3de7ff12,transparent 50%),var(--elev)}
+.card h3{font-family:var(--display);font-size:32px;font-weight:700;margin:0 0 12px;letter-spacing:.02em}
+.card p{font-size:28px;line-height:1.42;color:var(--soft)}
+.card .th{font-size:24px;margin-top:10px}
+.card .num{font-family:var(--display);font-size:22px;color:var(--pink);letter-spacing:.18em;margin-bottom:14px;display:block}
+.card.hot{border-color:#ff2d8766;box-shadow:0 0 40px #ff2d8722}
+.icon{font-size:48px;line-height:1;margin-bottom:18px;display:block}
+.tag{display:inline-block;font-family:var(--display);font-size:20px;letter-spacing:.12em;padding:8px 16px;border-radius:999px;border:1px solid #ff2d8766;color:var(--pink2);background:#ff2d8714}
+.tag.c{border-color:#3de7ff55;color:var(--cyan);background:#3de7ff10}
+
+/* image slides */
+.full{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover}
+.shade-l{position:absolute!important;inset:0;background:linear-gradient(90deg,#04060c 0%,#04060cf0 30%,#04060c99 52%,#04060c10 75%),linear-gradient(#04060c00 60%,#04060c 100%)}
+.shade-b{position:absolute!important;inset:0;background:linear-gradient(180deg,#04060c40 0%,#04060c00 30%,#04060cd9 72%,#04060c 100%)}
+.pic{border-radius:22px;border:1px solid var(--line2);object-fit:cover;box-shadow:0 30px 80px #0009}
+
+/* section divider */
+.part .num{font-family:var(--display);font-size:220px;font-weight:800;line-height:.9;color:transparent;-webkit-text-stroke:2px #ff2d87aa;margin-bottom:10px}
+.part h2{font-size:96px}
+
+/* code */
+pre{margin:0;background:#060a14;border:1px solid var(--line2);border-radius:18px;padding:30px 36px;font-family:var(--mono);font-size:25px;line-height:1.5;color:#d6e0f5;white-space:pre-wrap;box-shadow:inset 0 0 0 1px #ff2d8710}
+pre .k{color:var(--pink2)} pre .c{color:#5d6a84} pre .s{color:var(--cyan)}
+
+/* bars */
+.bar{display:grid;grid-template-columns:520px 1fr 110px;align-items:center;gap:28px;margin-bottom:26px}
+.bar .lbl{font-size:32px;font-weight:700}
+.bar .lbl small{display:block;font-family:var(--thai);font-weight:500;font-size:22px;color:var(--muted);margin-top:2px}
+.bar .track{height:44px;border-radius:12px;background:#ffffff0a;overflow:hidden}
+.bar .fill{height:100%;border-radius:12px;background:linear-gradient(90deg,var(--pink),var(--pink2));box-shadow:0 0 24px var(--glow);transform-origin:left}
+.bar.c .fill{background:linear-gradient(90deg,#1fb8d6,var(--cyan));box-shadow:0 0 24px #3de7ff44}
+.bar .pct{font-family:var(--display);font-size:40px;font-weight:700;text-align:right}
+
+/* pipeline */
+.pipe{display:flex;align-items:stretch;gap:0}
+.step{flex:1;text-align:center;padding:26px 10px;background:var(--elev);border:1px solid var(--line);position:relative}
+.step:first-child{border-radius:20px 0 0 20px} .step:last-child{border-radius:0 20px 20px 0}
+.step + .step{border-left:none}
+.step b{display:block;font-family:var(--display);font-size:26px;margin:10px 0 6px}
+.step span{font-size:22px;color:var(--muted)}
+.step i{font-style:normal;font-size:44px}
+.step .cost{display:inline-block;margin-top:10px;font-family:var(--display);font-size:18px;color:var(--gold);letter-spacing:.08em}
+
+/* table */
+table{border-collapse:collapse;width:100%;font-size:28px}
+th{font-family:var(--display);font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--pink);text-align:left;padding:0 22px 16px}
+td{padding:18px 22px;border-top:1px solid var(--line);color:var(--soft);vertical-align:top;line-height:1.35}
+td:first-child{font-family:var(--display);color:var(--text);white-space:nowrap;font-size:26px}
+tr.hl td{background:#ff2d8712}
+tr.hl td:first-child{color:var(--pink2)}
+
+/* checklist */
+.check{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px 60px}
+.check li{font-size:31px;color:var(--soft);display:flex;gap:18px;align-items:flex-start;line-height:1.35}
+.check li::before{content:"";flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--pink);margin-top:5px;box-shadow:0 0 12px var(--glow)}
+.check li small{display:block;font-family:var(--thai);color:var(--muted);font-size:22px}
+
+/* quote */
+.quote{font-family:var(--display);font-size:76px;line-height:1.18;font-weight:700}
+
+/* embeds */
+.frame{border-radius:22px;border:1px solid var(--line2);overflow:hidden;background:#000;box-shadow:0 30px 80px #000a, 0 0 60px #ff2d8718}
+video{display:block;width:100%;height:100%;background:#000}
+video::cue{font-family:"Noto Sans Thai",sans-serif;font-size:28px;background:#000000cc;color:#fff;line-height:1.4}
+iframe{border:0;width:100%;height:100%;display:block;background:#1b1f27}
+.ph{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;height:100%;color:var(--muted);font-size:30px;background:repeating-linear-gradient(135deg,#0e1524 0 22px,#0b1120 22px 44px)}
+.btn{display:inline-flex;align-items:center;gap:12px;font-family:var(--display);font-size:24px;letter-spacing:.08em;padding:16px 28px;border-radius:999px;background:var(--pink);color:#fff;border:0;cursor:pointer;box-shadow:0 0 26px var(--glow);text-decoration:none}
+.btn.ghost{background:#ffffff08;border:1px solid var(--line2);box-shadow:none;color:var(--soft)}
+
+/* arrival animation */
+.slide.active .rise{animation:rise .7s cubic-bezier(.22,1,.36,1) both}
+.slide.active .d1{animation-delay:.08s}.slide.active .d2{animation-delay:.16s}.slide.active .d3{animation-delay:.24s}
+.slide.active .d4{animation-delay:.32s}.slide.active .d5{animation-delay:.40s}.slide.active .d6{animation-delay:.48s}.slide.active .d7{animation-delay:.56s}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.slide.active .fill{animation:grow 1.1s cubic-bezier(.22,1,.36,1) .3s both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* chrome */
+#hud{position:fixed;right:18px;bottom:14px;display:flex;gap:8px;z-index:10;opacity:0;transition:opacity .3s}
+body.mouse #hud{opacity:1}
+#hud button{font:600 14px var(--font);color:var(--soft);background:#0e1524e6;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;cursor:pointer}
+#prog{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--pink),var(--cyan));z-index:10;transition:width .3s}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:#060a14f2;border-top:2px solid var(--pink);color:var(--soft);font:18px/1.5 var(--font);padding:16px 28px;z-index:11;display:none;white-space:pre-wrap}
+body.notes #notes{display:block}
+aside.notes{display:none}
+#overview{position:fixed;inset:0;background:#04060cf5;z-index:12;display:none;overflow:auto;padding:30px;grid-template-columns:repeat(6,1fr);gap:14px}
+body.ov #overview{display:grid}
+#overview div{border:1px solid var(--line2);border-radius:8px;padding:12px;font:600 14px var(--font);color:var(--soft);cursor:pointer;min-height:70px}
+#overview div:hover,#overview div.cur{border-color:var(--pink);color:#fff}
+#overview div b{color:var(--pink);font-family:var(--display);margin-right:6px}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="stage"><div id="deck">
+
+<!-- ============ 1 COVER ============ -->
+<section class="slide" data-title="Cover" style="padding:0">
+  <img class="full" src="img/cover.jpg" alt="">
+  <div class="shade-l"></div>
+  <div style="position:absolute;left:128px;top:150px;width:1060px">
+    <p class="kicker rise">AI Game Making · Bangkok 2026</p>
+    <h1 class="rise d1" style="font-size:104px;line-height:1.02">From Idea to<br><span class="pink">Playable Game</span><br>in a Day</h1>
+    <p class="th rise d2" style="font-size:40px;margin-top:26px">จากไอเดีย สู่เกมที่เล่นได้จริง ในวันเดียว</p>
+    <p class="lead rise d3" style="margin-top:34px">Building 3D games with AI agents</p>
+  </div>
+  <div class="rise d4" style="position:absolute;left:128px;bottom:96px">
+    <p style="font-family:var(--display);font-size:34px;font-weight:700">Tauhid Zaman</p>
+    <p class="small" style="font-size:26px;margin-top:6px">Special Advisor for AI Initiatives · Yale School of Management</p>
+    <p class="small" style="font-size:24px;margin-top:4px;color:#6f7d98">15 December 2026 · Cloud 11</p>
+  </div>
+  <aside class="notes">Sawasdee krub, and welcome. In 90 minutes, you will learn how to design a game, make a 3D character with Tripo, and build it with an AI agent. There are three parts: design, characters, and a live build.</aside>
+</section>
+
+<!-- ============ 2 ABOUT ME ============ -->
+<section class="slide" data-title="About me" style="padding:0">
+  <img src="img/tauhid_dbz.jpg" alt="Tauhid Zaman teaching at Yale" style="position:absolute;right:0;top:0;width:960px;height:100%;object-fit:cover;object-position:42% center">
+  <div style="position:absolute;right:0;top:0;width:960px;height:100%;background:linear-gradient(90deg,#04060c 0%,#04060c00 38%),linear-gradient(#04060c00 70%,#04060cb0 100%)"></div>
+  <div style="position:absolute;left:128px;top:130px;width:780px">
+    <p class="kicker rise">About me</p>
+    <h2 class="rise d1" style="font-size:84px;line-height:1.05">Tauhid <span class="grad">Zaman</span></h2>
+    <p class="body rise d2" style="font-size:32px;margin-top:14px">Special Advisor for AI Initiatives<br>Yale School of Management</p>
+    <div class="rise d3" style="margin-top:44px;display:flex;flex-direction:column;gap:20px">
+      <p class="body"><span class="pink">▸</span> I teach managers to build with AI at Yale SOM:<br><span style="display:block;padding-left:34px;font-size:.9em;line-height:1.5">
+        <a href="https://zlisto.github.io/AI_MEG_2027_spring/index.html" style="color:var(--pink2);text-decoration:underline;text-underline-offset:5px" target="_blank" rel="noopener">AI for Media, Entertainment &amp; Games ↗</a><br><a href="https://zlisto.github.io/mgt_409_fa26/" style="color:var(--pink2);text-decoration:underline;text-underline-offset:5px" target="_blank" rel="noopener">AI Foundations for Managers ↗</a><br><a href="https://zlisto.github.io/genAI_social_media_2026_summer/" style="color:var(--pink2);text-decoration:underline;text-underline-offset:5px" target="_blank" rel="noopener">Generative AI &amp; Social Media ↗</a></span></p>
+      <p class="body"><span class="pink">▸</span> I build games with AI agents, like <a href="https://zlisto.com/arcade" style="color:var(--pink2);text-decoration:underline;text-underline-offset:5px" target="_blank" rel="noopener"><b>Arcade of Alexandria</b></a>: course textbooks turned into games</p>
+    </div>
+    <div class="rise d4" style="margin-top:40px;display:flex;align-items:center;gap:32px">
+      <img src="media/qr_zlisto.svg" alt="QR code for zlisto.com" style="width:190px;height:190px;border-radius:16px;background:#fff;box-shadow:0 0 30px var(--glow)">
+      <div style="display:flex;flex-direction:column;gap:16px;align-items:flex-start">
+        <p class="body" style="margin:0">Scan for my courses and games</p>
+        <a class="btn" href="https://zlisto.com" target="_blank" rel="noopener">zlisto.com ↗</a>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Quick intro. Point them to zlisto.com for the course sites and Arcade of Alexandria.</aside>
+</section>
+
+<!-- ============ OUTLINE ============ -->
+<section class="slide" data-title="Today: three parts">
+  <div class="head"><p class="kicker rise">Today · 90 minutes</p><h2 class="rise d1">Three parts</h2><p class="th rise d2">วันนี้มี 3 ส่วน</p></div>
+  <div class="grid g3" style="gap:32px;margin-top:60px">
+    <div class="card hot rise d2" style="min-height:300px"><span class="num">01</span><span class="icon" style="display:block;font-size:64px;margin-top:16px">🎲</span><h3 style="font-size:52px;margin:18px 0 10px">Game design</h3></div>
+    <div class="card c rise d3" style="min-height:300px"><span class="num">02</span><span class="icon" style="display:block;font-size:64px;margin-top:16px">🦸</span><h3 style="font-size:52px;margin:18px 0 10px">Character design</h3></div>
+    <div class="card hot rise d4" style="min-height:300px"><span class="num">03</span><span class="icon" style="display:block;font-size:64px;margin-top:16px">💻</span><h3 style="font-size:52px;margin:18px 0 10px">Live: vibe coding</h3></div>
+  </div>
+</section>
+
+<!-- ============ 7 PART 1 ============ -->
+<section class="slide part" data-title="Part 1: Game design" style="padding:0">
+  <img class="full" src="img/part_design.jpg" alt="">
+  <div class="shade-l"></div>
+  <div style="position:absolute;left:128px;top:220px;width:1000px">
+    <div class="num rise">01</div>
+    <h2 class="rise d1">Game<br><span class="grad">design</span></h2>
+    <p class="th rise d2" style="font-size:40px">การออกแบบเกม</p>
+  </div>
+</section>
+
+<!-- ============ 8 SIX ELEMENTS ============ -->
+<section class="slide compact" data-title="Six parts of a game">
+  <div class="head"><p class="kicker rise">Foundations</p><h2 class="rise d1">Six parts of a game</h2><p class="th rise d2">องค์ประกอบ 6 อย่างของเกม</p></div>
+  <div class="grid g3">
+    <div class="card rise d2"><span class="icon">🦸</span><h3>Role</h3><p>Who are you, and in what world?</p><p class="th">คุณเป็นใคร อยู่ในโลกแบบไหน</p></div>
+    <div class="card rise d3"><span class="icon">🏁</span><h3>Goal</h3><p>What does winning mean?</p><p class="th">ชนะคืออะไร</p></div>
+    <div class="card rise d4"><span class="icon">🕹️</span><h3>Actions</h3><p>What can the player <i>do</i>? Run, jump, punch, collect.</p><p class="th">ผู้เล่นทำอะไรได้บ้าง</p></div>
+    <div class="card rise d4"><span class="icon">⚔️</span><h3>Challenge</h3><p>Obstacles, enemies, puzzles, a timer</p><p class="th">อุปสรรค ศัตรู ปริศนา</p></div>
+    <div class="card rise d5"><span class="icon">✨</span><h3>Feedback</h3><p>Flash, sound, shake, "POW!" The <b class="pink">juice</b>.</p><p class="th">การตอบสนองที่รู้สึกได้</p></div>
+    <div class="card rise d6"><span class="icon">📈</span><h3>Progression</h3><p>Levels, items, story moments, getting stronger</p><p class="th">ความก้าวหน้า</p></div>
+  </div>
+  <div class="foot"><span>Part 1 · Design</span><b class="pg"></b></div>
+</section>
+
+<!-- ============ STORY PROGRESSION ============ -->
+<section class="slide" data-title="Story progression">
+  <div class="head"><p class="kicker rise">The story · <span class="cyan">Progression</span></p><h2 class="rise d1">Story progression</h2><p class="th rise d2">ความก้าวหน้าของเรื่องราว</p></div>
+  <div style="display:flex;gap:48px;align-items:flex-start">
+    <div class="rise d2" style="flex:1.05;display:flex;flex-direction:column;gap:22px">
+      <img src="img/story_villain.jpg" alt="Cutscene: the boxing rabbit faces the crowned Snake King, who sits on a pile of stolen carrots" style="width:100%;height:410px;object-fit:cover;border-radius:18px;display:block">
+      <div class="grid g3" style="gap:16px">
+        <div class="card" style="padding:18px 22px"><h3 style="font-size:24px">📜 Narration</h3><p style="font-size:21px">Story text between levels</p></div>
+        <div class="card" style="padding:18px 22px"><h3 style="font-size:24px">🎬 Cutscenes</h3><p style="font-size:21px">Short scenes you watch</p></div>
+        <div class="card" style="padding:18px 22px"><h3 style="font-size:24px">💬 Dialogue</h3><p style="font-size:21px">Characters talk in the game</p></div>
+      </div>
+    </div>
+    <div class="rise d3" style="flex:1;display:flex;flex-direction:column;gap:20px">
+      <table style="font-size:25px">
+        <tr><th>Ask</th><th>Our rabbit game</th></tr>
+        <tr><td>Why play?</td><td>Win back the night market's carrots</td></tr>
+        <tr><td>Hero</td><td>A small boxing rabbit</td></tr>
+        <tr><td>Villain</td><td>The Snake King</td></tr>
+        <tr><td>Conflict</td><td>He stole every carrot in the market</td></tr>
+        <tr class="hl"><td>Twist</td><td>He was the market's former boxing champ</td></tr>
+      </table>
+      <p class="body">The AI writes the script: <span class="pink">"Write a 3-line cutscene where the Snake King reveals his secret."</span></p>
+    </div>
+  </div>
+  <div class="foot"><span>Part 1 · Design</span><b class="pg"></b></div>
+  <aside class="notes">Gameplay progression is only half of it. The story has to move forward too. Why is the player playing? Who is the hero, who is the villain, and what is the conflict? Add a surprise or a twist to keep it interesting. Then let the AI write the scripts: narration between levels, short cutscenes, or conversations in the game. Progression, in both gameplay and story, is what makes players want to keep playing.</aside>
+</section>
+
+<!-- ============ GAMEPLAY PROGRESSION ============ -->
+<section class="slide" data-title="Level progression">
+  <div class="head"><p class="kicker rise">The journey · <span class="cyan">Progression</span></p><h2 class="rise d1">Level progression</h2><p class="th rise d2">ความก้าวหน้าของด่าน</p></div>
+  <div class="rise d2">
+    <img src="img/prog_strip.jpg" alt="Three levels: the plain rabbit faces one snake; with fire gloves and a bird ally it faces three snakes; in golden armor it faces the giant Snake King" style="width:100%;height:260px;object-fit:cover;object-position:center 62%;border-radius:18px;display:block">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;text-align:center;font-family:var(--display);font-size:20px;letter-spacing:.06em;color:var(--soft)">
+      <span>LEVEL 1 · <span class="pink">START</span><br><small style="font-family:var(--font);letter-spacing:0;color:var(--muted);font-size:20px">one punch vs one snake</small></span>
+      <span>LEVEL 2 · <span class="pink">NEW SKILL + ALLY</span><br><small style="font-family:var(--font);letter-spacing:0;color:var(--muted);font-size:20px">fire gloves and a bird friend vs three snakes</small></span>
+      <span>LEVEL 3 · <span class="pink">FULL POWER</span><br><small style="font-family:var(--font);letter-spacing:0;color:var(--muted);font-size:20px">golden armor vs the Snake King</small></span>
+    </div>
+  </div>
+  <div class="grid g2 rise d3" style="gap:32px;margin-top:26px">
+    <div class="card hot" style="padding:24px 32px"><h3>The player powers up</h3><p><b>New skills</b> · <b>new allies</b> · <b>more power</b>. Decide what each power-up means in your world.</p></div>
+    <div class="card c" style="padding:24px 32px"><h3>The levels push back</h3><p>Enemies that <b>take more hits</b> · <b>more enemies</b> · <b>new kinds of enemies</b>.</p></div>
+  </div>
+    <p class="body rise d4" style="margin-top:24px">Plan where the player <b>starts</b> and where they <b>end</b> before you build. <b class="pink">Progression is what keeps them playing.</b></p>
+<div class="foot"><span>Part 1 · Design</span><b class="pg"></b></div>
+  <aside class="notes">Progression is a journey. The player starts weak and ends up powerful. Design the power-ups carefully: new skills, new allies, or raw power. At the same time, the levels have to keep up: enemies take more hits, there are more of them, and new types show up. Plan where the player starts and where they end up before you build anything. As long as they keep getting stronger, they'll want to keep playing.</aside>
+</section>
+
+<!-- ============ 13 LEVELS ============ -->
+<section class="slide" data-title="Level structure" style="padding:0">
+  <img class="full" src="img/level.jpg" alt="" style="object-position:center 30%">
+  <div class="shade-b"></div>
+  <div style="position:absolute;left:128px;top:96px"><p class="kicker rise">Level design · <span class="cyan">Challenge · Progression</span></p><h2 class="rise d1">Level structure</h2><p class="th rise d2">โครงสร้างของด่าน: เรียนรู้ → ทดสอบ → บอส</p></div>
+  <div class="grid g3 compact" style="position:absolute;left:128px;right:128px;bottom:150px">
+    <div class="card rise d3" style="background:#0e1524e6"><span class="num">BEAT 1</span><h3>Learn</h3><p>A safe area to try one new action. Nothing can hurt you yet.</p></div>
+    <div class="card rise d4" style="background:#0e1524e6"><span class="num">BEAT 2</span><h3>Test</h3><p>Add enemies and hazards that require that action. Each section gets harder.</p></div>
+    <div class="card rise d5" style="background:#0e1524e6"><span class="num">BEAT 3</span><h3>Boss</h3><p>A mini-boss at the end that tests everything you just learned.</p></div>
+  </div>
+  <div class="foot"><span>Part 1 · Design</span><b class="pg"></b></div>
+  <aside class="notes">Here's how to structure a level: three beats.
+LEARN: Start with a safe area where the player tries one new action. The rabbit jumps small gaps with no enemies around. They learn by doing, with no tutorial text.
+TEST: Now add enemies and hazards that require that action. Snakes patrol the gaps. It's the same jump, but now timing matters. Each section gets a little harder.
+BOSS: End the level with a mini-boss that tests everything they just learned. Beat it, and the level is done.
+The next level teaches a new action, and the cycle repeats. That's how the game gets harder without feeling unfair.</aside>
+</section>
+
+<!-- ============ 9 CORE LOOP ============ -->
+<section class="slide" data-title="The core loop">
+  <div class="head"><p class="kicker rise">The heartbeat · <span class="cyan">Goal · Actions · Challenge · Feedback</span></p><h2 class="rise d1">The core loop</h2><p class="th rise d2">วงจรหลักของเกม ที่ผู้เล่นทำซ้ำทุกไม่กี่วินาที</p></div>
+  <div style="display:flex;gap:60px;align-items:center" class="grow">
+    <svg class="rise d2" width="540" height="455" viewBox="0 0 760 640" style="flex:none" aria-label="Core loop: see goal, take action, hit challenge, get feedback, repeat">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff2d87"/></marker>
+        <filter id="gl"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <circle cx="380" cy="320" r="230" fill="none" stroke="#ff2d8733" stroke-width="2" stroke-dasharray="6 10"/>
+      <path d="M 470 110 A 230 230 0 0 1 600 260" fill="none" stroke="#ff2d87" stroke-width="5" marker-end="url(#ar)" filter="url(#gl)"/>
+      <path d="M 590 400 A 230 230 0 0 1 450 535" fill="none" stroke="#ff2d87" stroke-width="5" marker-end="url(#ar)" filter="url(#gl)"/>
+      <path d="M 300 535 A 230 230 0 0 1 165 400" fill="none" stroke="#ff2d87" stroke-width="5" marker-end="url(#ar)" filter="url(#gl)"/>
+      <path d="M 160 250 A 230 230 0 0 1 290 110" fill="none" stroke="#ff2d87" stroke-width="5" marker-end="url(#ar)" filter="url(#gl)"/>
+      <g font-family="Orbitron" font-weight="700" text-anchor="middle" fill="#eef3ff">
+        <rect x="270" y="50" width="220" height="80" rx="20" fill="#0e1524" stroke="#3de7ff66" stroke-width="2"/><text x="380" y="100" font-size="28">SEE GOAL</text>
+        <rect x="505" y="280" width="250" height="80" rx="20" fill="#0e1524" stroke="#3de7ff66" stroke-width="2"/><text x="630" y="329" font-size="25">TAKE ACTION</text>
+        <rect x="250" y="510" width="260" height="80" rx="20" fill="#0e1524" stroke="#3de7ff66" stroke-width="2"/><text x="380" y="560" font-size="26">HIT CHALLENGE</text>
+        <rect x="10" y="280" width="250" height="80" rx="20" fill="#0e1524" stroke="#3de7ff66" stroke-width="2"/><text x="135" y="330" font-size="26">GET FEEDBACK</text>
+        <text x="380" y="315" font-size="44" fill="#ff6bab">REPEAT</text><text x="380" y="360" font-size="22" fill="#93a0b8" font-family="Plus Jakarta Sans" font-weight="600">every few seconds</text>
+      </g>
+    </svg>
+    <div class="rise d3" style="flex:1;display:flex;flex-direction:column;gap:22px">
+      <div>
+        <img src="img/loop_strip.jpg" alt="Five game frames: the rabbit sees the carrot, jumps, dodges a snake, eats the carrot, and sees the next carrot" style="width:100%;height:290px;object-fit:cover;object-position:center 72%;border-radius:16px;display:block">
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);margin-top:12px;text-align:center;font-family:var(--display);font-size:19px;letter-spacing:.06em;color:var(--soft)">
+          <span>SEE THE<br>CARROT</span><span>RUN AND<br>JUMP</span><span>DODGE THE<br>SNAKE</span><span class="pink">CRUNCH!<br>+1</span><span>NEXT<br>CARROT</span>
+        </div>
+      </div>
+      <div class="card" style="padding:20px 30px"><p style="font-size:30px;line-height:1.3"><b>Fun = interesting decisions + satisfying feedback</b></p><p class="th">ความสนุก = การตัดสินใจที่น่าสนใจ + การตอบสนองที่ถึงใจ</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Part 1 · Design</span><b class="pg"></b></div>
+</section>
+
+<!-- ============ 10 30 SECOND TEST ============ -->
+<section class="slide" data-title="The 30-second test" style="justify-content:center">
+  <p class="kicker rise">Clarity · <span class="cyan">Role · Goal</span></p>
+  <p class="quote rise d1" style="font-size:96px">The <span class="grad">30-second</span> test</p>
+  <p class="th rise d2" style="font-size:36px">คนแปลกหน้าต้องเข้าใจเกมของคุณภายใน 30 วินาที</p>
+  <div class="grid g3 rise d3" style="margin-top:44px">
+    <div class="card"><img src="img/test_0_5.jpg" alt="The rabbit at the start, a glowing arrow pointing to the carrot ahead" style="width:calc(100% + 72px);margin:-34px -36px 22px;height:280px;object-fit:cover;border-radius:22px 22px 0 0;display:block"><h3>0–5 s</h3><p>I know who I am and what I want</p></div>
+    <div class="card"><img src="img/test_5_15.jpg" alt="The rabbit leaps and grabs the carrot in a burst of sparkles" style="width:calc(100% + 72px);margin:-34px -36px 22px;height:280px;object-fit:cover;border-radius:22px 22px 0 0;display:block"><h3>5–15 s</h3><p>I pressed a key and something <b>good</b> happened</p></div>
+    <div class="card"><img src="img/test_15_30.jpg" alt="The rabbit gets bopped by the snake and pops right back, ready to retry" style="width:calc(100% + 72px);margin:-34px -36px 22px;height:280px;object-fit:cover;border-radius:22px 22px 0 0;display:block"><h3>15–30 s</h3><p>I won or lost once, and I want to play again</p></div>
+  </div>
+  <div class="foot"><span>Part 1 · Design</span><b class="pg"></b></div>
+  <aside class="notes">Hand a stranger the laptop with no explanation. If they're lost, put the controls on screen.</aside>
+</section>
+
+<!-- ============ 11 JUICE ============ -->
+<section class="slide" data-title="Juice">
+  <div class="head"><p class="kicker rise">Feel · <span class="cyan">Feedback</span></p><h2 class="rise d1">Juice</h2><p class="th rise d2">ความรู้สึกถึงใจ</p></div>
+  <div class="grid g3" style="margin-top:10px">
+    <div class="card rise d2"><img src="img/juice_hit.jpg" alt="The rabbit flashes white and is knocked back inside a shield bubble" style="width:calc(100% + 72px);margin:-34px -36px 24px;height:360px;object-fit:cover;border-radius:22px 22px 0 0;display:block"><span class="num">01</span><h3>Clear damage</h3><p>White flash, short knockback, brief protection</p></div>
+    <div class="card rise d3"><img src="img/juice_fair.jpg" alt="The rabbit bounces off a clearly marked red warning tile, unhurt" style="width:calc(100% + 72px);margin:-34px -36px 24px;height:360px;object-fit:cover;border-radius:22px 22px 0 0;display:block"><span class="num">02</span><h3>Fair penalty</h3><p>Clear cause, room to recover. No mystery deaths.</p></div>
+    <div class="card rise d4"><img src="img/juice_reward.jpg" alt="The rabbit punches the snake: impact puff, coins popping, sparkles" style="width:calc(100% + 72px);margin:-34px -36px 24px;height:360px;object-fit:cover;border-radius:22px 22px 0 0;display:block"><span class="num">03</span><h3>Rewarding hit</h3><p>Enemy flinch, impact puff, coin pop, screen shake, sound effect</p></div>
+  </div>
+  <div class="foot"><span>Part 1 · Design</span><b class="pg"></b></div>
+</section>
+
+<!-- ============ GAME ASSETS ============ -->
+<section class="slide" data-title="Game assets">
+  <div class="head"><p class="kicker rise">Game assets</p><h2 class="rise d1">Game assets</h2><p class="th rise d2">แอสเซ็ตของเกม</p></div>
+  <p class="body rise d2" style="margin:-6px 0 30px">A <b class="pink">game asset</b> is any piece of content the game uses: a model, texture, animation, sound or level. The code is the rules. The assets are everything the player sees and hears.</p>
+  <div class="grid g3">
+    <div class="card hot rise d3"><img src="img/asset_characters.jpg" alt="Character lineup: the rabbit hero, a snake, a cobra, the Snake King boss, and a turtle shopkeeper" style="width:calc(100% + 72px);margin:-34px -36px 22px;height:235px;object-fit:cover;object-position:center;border-radius:22px 22px 0 0;display:block"><span class="num">01</span><h3>Characters</h3><p>Heroes, enemies, bosses, and the people you meet (NPCs)</p></div>
+    <div class="card rise d4"><img src="img/asset_items.jpg" alt="Item sheet: boxing gloves, fire gloves, carrots, a coin, a potion, a magic orb, armor and a lantern" style="width:calc(100% + 72px);margin:-34px -36px 22px;height:235px;object-fit:cover;object-position:center;border-radius:22px 22px 0 0;display:block"><span class="num">02</span><h3>Items</h3><p>Weapons, accessories, power-ups, magic and collectibles</p></div>
+    <div class="card c rise d5"><img src="img/asset_levels.jpg" alt="Three levels: a small rooftop, a busy market street, and a palace with a carrot throne" style="width:calc(100% + 72px);margin:-34px -36px 22px;height:235px;object-fit:cover;object-position:center;border-radius:22px 22px 0 0;display:block"><span class="num">03</span><h3>Levels</h3><p>The places: layout, buildings, props and lighting</p></div>
+  </div>
+  <div class="foot"><span>Part 1 · Design</span><b class="pg"></b></div>
+  <aside class="notes">A game asset is the formal term for any content the game loads: 3D models, textures, animations, sounds, music, and level layouts. There are three main groups. Characters: the hero, enemies (enemies are characters too), bosses, and NPCs, or non-player characters like the turtle shopkeeper. Items: weapons, accessories, power-ups, magic, and collectibles. Levels: the places you play. Be creative with every one of them.</aside>
+</section>
+
+<!-- ============ ONE THEME ============ -->
+<section class="slide" data-title="Theme">
+  <div class="head"><p class="kicker rise">Game assets · coherence</p><h2 class="rise d1">Theme</h2><p class="th rise d2">ธีม</p></div>
+  <div class="rise d2" style="position:relative">
+    <img src="img/theme_compare.jpg" alt="Left: a rabbit, a realistic knight, a chrome robot and a pixel tree that clash. Right: the same characters redesigned in one cute low-poly style." style="width:100%;height:360px;object-fit:cover;border-radius:18px;display:block">
+    <span class="tag" style="position:absolute;left:24px;top:20px;background:#04060ccc">✗ MIXED STYLES</span>
+    <span class="tag c" style="position:absolute;left:calc(50% + 24px);top:20px;background:#04060ccc">✓ ONE THEME</span>
+  </div>
+  <div class="grid g3 rise d3" style="margin-top:28px;gap:28px">
+    <div class="card" style="padding:24px 30px"><h3>Pick a theme</h3><p>One line: <span class="pink">"cute boxing animals in a night market"</span></p></div>
+    <div class="card" style="padding:24px 30px"><h3>Set style rules</h3><p>Same shapes, colors, and materials for every asset</p></div>
+    <div class="card" style="padding:24px 30px"><h3>Be creative within it</h3><p>Surprise players, but keep everything in the same world</p></div>
+  </div>
+  <div class="foot"><span>Part 1 · Design</span><b class="pg"></b></div>
+  <aside class="notes">On the left, each piece looks fine on its own, but together they look like four different games. On the right, the same knight and robot are redesigned to fit. Pick the theme first, then design every character, item, and level to match. Creative designs, one coherent world.</aside>
+</section>
+
+<!-- ============ MUSIC ============ -->
+<section class="slide" data-title="Music">
+  <div class="head"><p class="kicker rise">Sound and music · <span class="cyan">Feedback</span></p><h2 class="rise d1">Music</h2><p class="th rise d2">ดนตรี</p></div>
+  <div style="display:flex;gap:56px;align-items:flex-start">
+    <div class="rise d2" style="flex:1;display:flex;flex-direction:column;gap:18px">
+      <p class="body">A note is just a <b class="pink">frequency</b> and a <b class="cyan">duration</b>. The browser plays it.</p>
+<pre style="font-size:21px;padding:20px 28px;line-height:1.45"><span class="c">// each note: [frequency Hz, duration s]</span>
+<span class="k">const</span> tune = [[523,.15], [659,.15],
+              [784,.15], [1047,.4]];
+<span class="k">let</span> t = ctx.currentTime;
+<span class="k">for</span> (<span class="k">const</span> [freq, dur] <span class="k">of</span> tune) {
+  <span class="k">const</span> osc = ctx.createOscillator();
+  osc.frequency.value = freq;
+  osc.connect(ctx.destination);
+  osc.start(t); osc.stop(t + dur);
+  t += dur;
+}</pre>
+      <div style="display:flex;align-items:center;gap:24px">
+        <button class="btn" id="playTune" type="button" style="white-space:nowrap;flex:none">▶ Play it</button>
+        <p class="small" style="margin:0">The AI can write full songs and sound effects this way.</p>
+      </div>
+    </div>
+    <div class="rise d3" style="flex:1.1">
+      <h3 style="margin:0 0 14px;font-size:34px">Plan the soundtrack for every level</h3>
+      <table style="font-size:25px">
+        <tr><th>Screen</th><th>Mood</th><th>Music</th></tr>
+        <tr><td>Menu</td><td>Inviting</td><td>Slow, catchy loop</td></tr>
+        <tr><td>Level 1</td><td>Calm</td><td>Light and bouncy</td></tr>
+        <tr><td>Level 2</td><td>Tense</td><td>Faster, more drums</td></tr>
+        <tr class="hl"><td>Level 3 · Boss</td><td>Epic</td><td>Full and loud</td></tr>
+        <tr><td>Win / lose</td><td>Sting</td><td>2-second jingle</td></tr>
+      </table>
+      <p class="body" style="margin-top:22px">Ask the agent: <span class="pink">"Write a tense chiptune loop for level 2 at 140 BPM in WebAudio."</span></p>
+    </div>
+  </div>
+  <div class="foot"><span>Part 1 · Design</span><b class="pg"></b></div>
+  <aside class="notes">Click Play it to hear the four lines of code on the left. Every note is a frequency and a duration. The AI can write full songs and sound effects this way, with no audio files needed. Plan the music for each level so the mood rises with the difficulty.</aside>
+</section>
+
+<!-- ============ 14 3D LEVEL TIPS ============ -->
+<section class="slide compact" data-title="Camera angle">
+  <div class="head"><p class="kicker rise">3D is harder · <span class="cyan">Actions · Challenge</span></p><h2 class="rise d1">Camera angle</h2><p class="th rise d2">มุมกล้อง</p></div>
+  <div class="grid g3" style="margin-top:10px">
+    <div class="card hot rise d2"><img src="img/cam_iso.jpg" alt="Isometric view: the whole rooftop arena seen from above at a fixed angle" style="width:calc(100% + 72px);margin:-34px -36px 24px;height:310px;object-fit:cover;border-radius:22px 22px 0 0;display:block"><span class="tag">EASIEST</span><h3 style="margin-top:20px">Top-down / isometric</h3><p>Fixed angle. The agent rarely breaks it. Great for arenas, puzzles, twin-stick games.</p></div>
+    <div class="card rise d3"><img src="img/cam_follow.jpg" alt="Third-person view from just behind the rabbit as it runs" style="width:calc(100% + 72px);margin:-34px -36px 24px;height:310px;object-fit:cover;border-radius:22px 22px 0 0;display:block"><span class="tag c">MEDIUM</span><h3 style="margin-top:20px">Third-person follow</h3><p>Shows off your Tripo character. Needs a camera that won't go through walls.</p></div>
+    <div class="card rise d4"><img src="img/cam_fps.jpg" alt="First-person view: only the boxing gloves are visible" style="width:calc(100% + 72px);margin:-34px -36px 24px;height:310px;object-fit:cover;border-radius:22px 22px 0 0;display:block"><span class="tag c">HARDEST</span><h3 style="margin-top:20px">First-person</h3><p>Mouse lock, motion sickness, and you never see your character.</p></div>
+  </div>
+  <div class="foot"><span>Part 1 · Design</span><b class="pg"></b></div>
+</section>
+
+<!-- ============ 15 GAME_DESIGN.md ============ -->
+<section class="slide" data-title="Design doc">
+  <div class="head"><p class="kicker rise">Write it before any code · <span class="cyan">All six on one page</span></p><h2 class="rise d1">Design doc</h2><p class="th rise d2">เอกสารออกแบบเกม</p></div>
+  <div style="display:flex;gap:56px">
+    <pre class="rise d2" style="flex:1.25;font-size:24px"><span class="k"># GAME_DESIGN.md</span>
+<span class="s">Idea:</span>      hero + place + goal (one line)
+<span class="s">Role:</span>      who you are, in what world
+<span class="s">Camera:</span>    isometric | follow | first-person
+<span class="s">Actions:</span>   move, jump, + ONE more
+<span class="s">Loop:</span>      see goal → action → challenge → feedback
+<span class="s">Goal:</span>      win = ...   lose = ...
+<span class="s">Levels:</span>    learn → test → boss, each level
+<span class="s">Feedback:</span>  hit flash, shake, particles, SFX
+<span class="s">Assets:</span>    ≤ 5 Tripo models (list them)
+<span class="s">Sounds:</span>    jump, hit, pickup, win, lose
+<span class="s">Music:</span>     menu · calm L1 · tense L2 · epic L3
+<span class="s">Controls:</span>  WASD + Space + J (shown on screen)</pre>
+    <div class="rise d3" style="flex:1;display:flex;flex-direction:column;gap:30px;justify-content:center">
+      <p class="body">The agent reads this file <b>first</b>, every session.</p>
+      <p class="body">It keeps the agent and your team building <b class="cyan">the same game</b>.</p>
+      <p class="body">It's how you explain the game in <b class="pink">one breath</b>.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Part 1 · Design</span><b class="pg"></b></div>
+</section>
+
+<!-- ============ GAME BIBLE ============ -->
+<section class="slide" data-title="Game bible" style="padding:70px 128px 120px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px">
+    <div><p class="kicker">Before you build</p><h2 style="font-size:56px">Game bible</h2></div>
+    <div style="display:flex;align-items:center;gap:22px;margin-bottom:6px">
+      <p class="small" style="margin:0">Design doc → game bible → build <b class="pink">one level at a time</b></p>
+      <a class="btn" href="../game-bible.html" target="_blank" rel="noopener" style="font-size:18px;padding:10px 18px">Open ↗</a>
+    </div>
+  </div>
+  <div class="frame" style="flex:1"><iframe src="../game-bible.html" title="Example game bible for Carrot Knockout" loading="lazy" style="width:100%;height:100%;border:0;display:block;background:#04060c"></iframe></div>
+  <aside class="notes">After you finish the design, have the agent turn the design doc into one web page with the story, flow, characters, enemies, items, levels, mechanics, and sound. Click through the tabs. This is the map you and the agent share. Then build the levels with the agent, one at a time. Click outside the page to get the arrow keys back for the slides.</aside>
+</section>
+
+<!-- ============ 16 PART 2 ============ -->
+<section class="slide part" data-title="Part 2: Character design" style="padding:0">
+  <img class="full" src="img/part_assets.jpg" alt="">
+  <div class="shade-l"></div>
+  <div style="position:absolute;left:128px;top:220px;width:900px">
+    <div class="num rise">02</div>
+    <h2 class="rise d1">Character<br><span class="grad">design</span></h2>
+    <p class="th rise d2" style="font-size:40px">การออกแบบตัวละคร</p>
+  </div>
+</section>
+
+<!-- ============ WHAT IS TRIPO ============ -->
+<section class="slide" data-title="Tripo">
+  <div class="head"><p class="kicker rise">The tool</p><h2 class="rise d1">Tripo</h2><p class="th rise d2">Tripo: AI สร้างโมเดล 3 มิติ</p></div>
+  <div class="grid g2" style="gap:36px">
+    <div class="card hot rise d2"><h3>An AI that makes 3D models</h3><p>Give it a picture or a sentence. It creates a textured 3D model in about a minute.</p><p style="margin-top:14px">Then it simplifies the mesh, adds a skeleton and animations, and exports a <b class="pink">GLB</b> file.</p></div>
+    <div class="card c rise d3"><h3>How it works with your coding agent</h3><p>Add the GLB to your project. Tell the agent: <span class="pink">"Load hero.glb. Map idle, walk, run, and jump to WASD and Space."</span></p><p style="margin-top:14px">Tripo makes the character. The agent makes it playable.</p></div>
+  </div>
+  <div class="foot"><span>Part 2 · Character design</span><b class="pg"></b></div>
+</section>
+
+<!-- ============ TRIPO CLUB AT YALE ============ -->
+<section class="slide" data-title="Tripo Club at Yale">
+  <div class="head"><p class="kicker rise">Catching on</p><h2 class="rise d1">Tripo Club at Yale</h2><p class="th rise d2">ชมรม Tripo ที่มหาวิทยาลัยเยล</p></div>
+  <div style="display:flex;gap:56px;align-items:center">
+    <img class="pic rise d2" src="media/tripo_yale_poster.webp" alt="Tripo Club poster: Make Something Merry, a hands-on AI 3D workshop at Yale SOM" style="height:600px;width:auto;border-radius:18px">
+    <div style="flex:1;display:flex;flex-direction:column;gap:30px">
+      <img class="pic rise d3" src="media/tripo_club_insta.png" alt="Instagram profile of tripo_club_at_yale" style="width:760px;border-radius:18px">
+      <div class="card hot rise d4"><h3>A student club powered by Tripo</h3><p>A hands-on workshop at Yale SOM: design your own 3D Christmas gift. No experience needed. Learn the tool in <b class="pink">90 minutes</b>.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Part 2 · Character design</span><b class="pg"></b></div>
+</section>
+
+<!-- ============ 17 3D PRIMER ============ -->
+<section class="slide" data-title="What a 3D model is">
+  <div class="head"><p class="kicker rise">60-second guide</p><h2 class="rise d1">Anatomy of a 3D character</h2><p class="th rise d2">ส่วนประกอบของตัวละคร 3 มิติ</p></div>
+  <div class="grid g4">
+    <div class="card rise d2"><span class="icon">🔺</span><h3>Mesh</h3><p>Thousands of triangles made of x, y, z points</p><p class="th">เมช: สามเหลี่ยมนับพัน</p></div>
+    <div class="card rise d3"><span class="icon">🎨</span><h3>Texture</h3><p>An image wrapped around the mesh for color</p><p class="th">เท็กซ์เจอร์: สีและลวดลาย</p></div>
+    <div class="card rise d4"><span class="icon">🦴</span><h3>Rig</h3><p>A hidden skeleton. Move a bone and the skin follows.</p><p class="th">ริก: โครงกระดูก</p></div>
+    <div class="card rise d5"><span class="icon">🏃</span><h3>Animations</h3><p>Named clips: idle, walk, run, jump, punch</p><p class="th">แอนิเมชัน: ท่าทางต่าง ๆ</p></div>
+  </div>
+  <div class="card hot rise d6" style="margin-top:40px;display:flex;align-items:center;gap:40px">
+    <p style="font-family:var(--display);font-size:64px;font-weight:800" class="grad">.GLB</p>
+    <p class="body">One file holds all four. Three.js loads it in one line. <b>This is the file you want from Tripo.</b></p>
+  </div>
+  <div class="foot"><span>Part 2 · Character design</span><b class="pg"></b></div>
+</section>
+
+<!-- ============ 18 PIPELINE ============ -->
+<section class="slide" data-title="The Tripo pipeline">
+  <div class="head"><p class="kicker rise">The pipeline</p><h2 class="rise d1">The Tripo pipeline</h2><p class="th rise d2">ขั้นตอนใน Tripo</p></div>
+  <div class="pipe rise d2">
+    <div class="step"><i>🖼️</i><b>Image</b><span>full body, A-pose</span></div>
+    <div class="step"><i>🧊</i><b>Model</b><span>Generate</span><br><span class="cost">70 CR</span></div>
+    <div class="step"><i>🕸️</i><b>Retopo</b><span>≈10k polys</span><br><span class="cost">40 CR</span></div>
+    <div class="step"><i>🦴</i><b>Rig</b><span>Humanoid</span><br><span class="cost">20 CR</span></div>
+    <div class="step"><i>🏃</i><b>Animate</b><span>presets</span><br><span class="cost">FREE</span></div>
+    <div class="step"><i>📦</i><b>Export</b><span>GLB + skeleton</span><br><span class="cost">FREE</span></div>
+    <div class="step" style="border-color:#ff2d8766;background:#ff2d8718"><i>🎮</i><b>Play</b><span>sandbox</span></div>
+  </div>
+  <div class="grid g2 rise d4" style="margin-top:36px">
+    <img class="pic" src="media/brick_concept.jpg" alt="Brick concept art, full body in A-pose" style="width:100%;height:300px;object-fit:contain;background:#0e1524">
+    <div class="card c" style="display:flex;flex-direction:column;justify-content:center;gap:20px">
+      <h3>Meet Brick</h3>
+      <p>An original street brawler. Total cost: <b class="gold">130 credits</b>.</p>
+      <p>The A-pose matters: keep arms away from the body so rigging works.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Part 2 · Character design</span><b class="pg"></b></div>
+</section>
+
+<!-- ============ 19 VIDEO ============ -->
+<section class="slide" data-title="Video: building Brick in Tripo" style="padding:70px 128px 120px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:26px">
+    <div><p class="kicker">Watch · 3 minutes</p><h2 style="font-size:56px">Building Brick in Tripo</h2></div>
+    <p class="th" style="margin:0 0 6px">คำบรรยายภาษาไทย · กด CC เพื่อเปลี่ยนภาษา</p>
+  </div>
+  <div class="frame" style="flex:1">
+    <video id="tripoVid" controls preload="metadata" poster="media/04_model.jpg">
+      <source src="media/Tripo_video.mp4" type="video/mp4">
+      <track kind="subtitles" src="media/tripo_th.vtt" srclang="th" label="ไทย" default>
+      <track kind="subtitles" src="media/tripo_en.vtt" srclang="en" label="English">
+    </video>
+  </div>
+  <aside class="notes">Click play. Thai subtitles are on by default. Use the CC button for English. ~3 minutes.</aside>
+</section>
+
+<!-- ============ 20 TRIANGLES ============ -->
+<section class="slide" data-title="The triangle budget">
+  <div class="head"><p class="kicker rise">The mistake everyone makes</p><h2 class="rise d1">Triangle budget</h2><p class="th rise d2">งบจำนวนสามเหลี่ยม</p></div>
+  <div style="display:flex;gap:44px;align-items:stretch">
+    <div class="rise d2" style="flex:1"><img class="pic" src="media/04_model.jpg" alt="Tripo model before retopology, about five million triangles" style="width:100%;height:400px;object-fit:contain;background:#0e1524"><p class="small" style="margin-top:14px">After Generate: <b class="pink">≈ 5,000,000</b> triangles</p></div>
+    <div class="rise d3" style="flex:1"><img class="pic" src="media/06_retopo_done.jpg" alt="Tripo model after retopology, about ten thousand polygons" style="width:100%;height:400px;object-fit:contain;background:#0e1524"><p class="small" style="margin-top:14px">After Retopology: <b class="cyan">≈ 10,000</b> polygons</p></div>
+  </div>
+  <p class="body rise d4" style="margin-top:34px">Rule of thumb: <b>~10k per character</b>, a few k per prop, under ~150k on screen. Run <b>Retopology → Quad, Smart Mesh on</b>.</p>
+  <div class="foot"><span>Part 2 · Character design</span><b class="pg"></b></div>
+</section>
+
+<!-- ============ 21 RULE CHECK CONCEPT ============ -->
+<section class="slide" data-title="A good input picture">
+  <div class="head"><p class="kicker rise">Concept art</p><h2 class="rise d1">Concept art</h2><p class="th rise d2">ภาพคอนเซ็ปต์</p></div>
+  <div style="display:grid;grid-template-columns:440px 1fr;gap:32px;align-items:start">
+    <img class="rise d2" src="media/brick_concept.jpg" alt="Brick concept art made with Gemini: full body, A-pose, plain background" style="width:100%;height:600px;object-fit:contain;background:#0e1524;border-radius:22px;border:1px solid #1f2a40;display:block">
+    <div style="display:flex;flex-direction:column;gap:18px">
+    <div class="card rise d2" style="padding:26px 32px;min-height:0"><h3>From an image AI</h3><p>I made Brick's concept art with Gemini, then sent the picture to Tripo.</p><p class="th">ในวิดีโอใช้ Gemini สร้างภาพ</p></div>
+    <div class="card hot rise d3" style="padding:26px 32px;min-height:0"><h3>Or skip the picture</h3><p>Use Tripo's <b>text-to-model</b>, or your own sketch or photo.</p><p class="th">หรือพิมพ์คำอธิบาย ให้ Tripo สร้างโมเดลเลย</p></div>
+    <div class="card c rise d4" style="padding:26px 32px;min-height:0">
+      <h3>What makes a good input picture</h3>
+      <p>One character · full body, head to toe · A-pose, arms away from body · plain gray background · front view · simple, chunky shapes</p>
+    </div>
+    </div>
+  </div>
+  <div class="foot"><span>Part 2 · Character design</span><b class="pg"></b></div>
+  <aside class="notes">Most bad Tripo models come from bad input pictures. Show the checklist.</aside>
+</section>
+
+<!-- ============ 22 LIVE SANDBOX ============ -->
+<section class="slide" data-title="Live: the character sandbox" style="padding:70px 128px 120px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:26px">
+    <div><p class="kicker">Live demo</p><h2 style="font-size:56px">The character sandbox</h2></div>
+    <p class="small" style="margin-bottom:6px">WASD move · Shift run · Space jump · drag any .glb in · <span class="pink">Esc</span> = back to slides</p>
+  </div>
+  <div class="frame" style="flex:1" id="sandboxWrap" data-src="../character-sandbox/index.html">
+    <div class="ph"><p>The sandbox loads when you open this slide</p><p class="small">Run a local server from the 2026BangkokXmas folder</p></div>
+  </div>
+  <aside class="notes">Show Brick and Dragon Girl. Walk, run, jump, kick, and do a triple-punch combo. Then drag a new GLB from Tripo right in. Click the game to control it. Press Esc or click outside to go back to the slides.</aside>
+</section>
+
+<!-- ============ 25 PART 3 ============ -->
+<section class="slide part" data-title="Part 3: Live vibe coding" style="padding:0">
+  <img class="full" src="img/part_code.jpg" alt="">
+  <div class="shade-l"></div>
+  <div style="position:absolute;left:128px;top:220px;width:900px">
+    <div class="num rise">03</div>
+    <h2 class="rise d1">Live<br><span class="grad">vibe coding</span></h2>
+    <p class="th rise d2" style="font-size:40px">สร้างเกมสดด้วย AI</p>
+    <p class="lead rise d3" style="margin-top:30px">Live: vibe coding a game</p>
+  </div>
+</section>
+
+<!-- ============ STACK ============ -->
+<section class="slide" data-title="The stack">
+  <div class="head"><p class="kicker rise">The stack</p><h2 class="rise d1">The stack</h2><p class="th rise d2">เครื่องมือที่ใช้</p></div>
+  <div class="grid g3">
+    <div class="card hot rise d2"><h3>Three.js</h3><p>Scene, camera, lights, meshes. Loads your GLB.</p></div>
+    <div class="card rise d3"><h3>Vite</h3><p>Dev server with hot reload. <span class="mono">npm run build</span> to publish.</p></div>
+    <div class="card rise d4"><h3>WebAudio</h3><p>Built in. Music loops and sound effects.</p></div>
+  </div>
+  <div class="rise d5" style="margin-top:40px"><pre style="font-size:30px"><span class="c"># the first prompt</span>
+Make a 3D browser game with Three.js and Vite.</pre></div>
+  <div class="foot"><span>Part 3 · Live vibe coding</span><b class="pg"></b></div>
+</section>
+
+<!-- ============ LIVE BUILD ============ -->
+<section class="slide" data-title="Live build">
+  <div class="head"><p class="kicker rise">Live demo</p><h2 class="rise d1">Live build</h2><p class="th rise d2">สร้างเกมสด</p></div>
+  <div class="grid" style="grid-template-columns:repeat(5,1fr);gap:24px">
+    <div class="card rise d2"><span class="num">01</span><h3>Story & levels</h3><p>Who, why, and what happens in each level.</p></div>
+    <div class="card rise d3"><span class="num">02</span><h3>Mechanics</h3><p>Move, jump, attack, and enemies. Make it feel right.</p></div>
+    <div class="card rise d4"><span class="num">03</span><h3>Assets</h3><p>Characters, items, and the world in one theme.</p></div>
+    <div class="card rise d5"><span class="num">04</span><h3>Build a level</h3><p>One level, start to finish.</p></div>
+    <div class="card hot rise d6"><span class="num">05</span><h3>Critic</h3><p>A second agent plays the level, looks at it, and gives feedback. Then fix it.</p></div>
+  </div>
+  <div class="foot"><span>Part 3 · Live vibe coding</span><b class="pg"></b></div>
+  <aside class="notes">Switch to the editor and build live. Start with story and levels, then mechanics, assets, and one level. Finish with the critic: a second agent plays the level, looks at screenshots, and gives feedback so the first agent can fix it.</aside>
+</section>
+
+<!-- ============ 39 CLOSE ============ -->
+<section class="slide" data-title="Close" style="padding:0">
+  <img class="full" src="img/cover.jpg" alt="" style="opacity:.55">
+  <div class="shade-b" style="background:radial-gradient(ellipse at center,#04060cb0 0%,#04060cf2 70%)"></div>
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 160px">
+    <p class="quote rise d1" style="font-size:110px">Let's build <span class="grad">a game</span></p>
+    <p class="th rise d2" style="font-size:44px;margin-top:22px">มาสร้างเกมกัน</p>
+    <p class="lead rise d3" style="margin-top:60px">ขอบคุณครับ · Questions?</p>
+    <p class="small rise d4" style="margin-top:26px;font-family:var(--display);letter-spacing:.14em"><a href="https://zlisto.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:2px solid var(--pink);pointer-events:auto;position:relative;z-index:2">ZLISTO.COM ↗</a></p>
+  </div>
+</section>
+
+</div></div>
+
+<div id="hud"><button id="bHome" onclick="location.href='../index.html'">⌂ Home</button><button id="bPrev">◀</button><button id="bOv">▦ Slides</button><button id="bFs">⛶ Full screen (F)</button><button id="bNext">▶</button></div>
+<div id="notes"></div>
+<div id="overview"></div>
+
+<script>
+const deck = document.getElementById('deck');
+document.getElementById('playTune')?.addEventListener('click', e=>{
+  e.stopPropagation();
+  const ctx = window._tuneCtx || (window._tuneCtx = new (window.AudioContext||window.webkitAudioContext)());
+  ctx.resume();
+  let t = ctx.currentTime + 0.05;
+  for (const [freq, dur] of [[523,.15],[659,.15],[784,.15],[1047,.4]]) {
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'square'; osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t+0.01); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    osc.connect(g).connect(ctx.destination); osc.start(t); osc.stop(t+dur+0.02); t += dur;
+  }
+});
+
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0;
+function fit(){ const s = Math.min(innerWidth/1920, innerHeight/1080); deck.style.transform = `scale(${s})`; }
+addEventListener('resize', fit); fit();
+slides.forEach((s,i)=>{ const p = s.querySelector('.pg'); if (p) p.textContent = String(i+1).padStart(2,'0'); });
+
+function show(i, push=true){
+  i = Math.max(0, Math.min(slides.length-1, i));
+  const old = slides[cur];
+  if (old) { const v = old.querySelector('video'); if (v) v.pause(); }
+  slides.forEach(s=>s.classList.remove('active'));
+  cur = i; const s = slides[i]; void s.offsetWidth; s.classList.add('active');
+  document.getElementById('prog').style.width = ((i+1)/slides.length*100)+'%';
+  const n = s.querySelector('aside.notes'); document.getElementById('notes').textContent = `${i+1}. ${s.dataset.title||''}\n` + (n ? n.textContent.trim() : '(no notes)');
+  // lazy-load the sandbox only while its slide is showing
+  const w = document.getElementById('sandboxWrap');
+  if (s.contains(w)) { if (!w.querySelector('iframe')) { const f = document.createElement('iframe'); f.src = w.dataset.src; f.allow = 'fullscreen';
+    // Esc inside the game hands the keyboard back to the slides; a presenter clicker (PageUp/PageDown) still changes slides
+    f.onload = () => { try { f.contentWindow.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { f.blur(); window.focus(); }
+      else if (e.key === 'PageDown') { e.preventDefault(); show(cur+1); }
+      else if (e.key === 'PageUp') { e.preventDefault(); show(cur-1); } }); } catch (_) {} };
+    w.innerHTML = ''; w.appendChild(f); } }
+  else if (w.querySelector('iframe')) { w.innerHTML = '<div class="ph"><p>The sandbox loads when you open this slide</p></div>'; }
+  document.querySelectorAll('#overview div').forEach((d,k)=>d.classList.toggle('cur',k===i));
+  if (push) history.replaceState(null,'','#'+(i+1));
+}
+const ov = document.getElementById('overview');
+slides.forEach((s,i)=>{ const d = document.createElement('div'); d.innerHTML = `<b>${i+1}</b>${s.dataset.title||''}`; d.onclick=()=>{ document.body.classList.remove('ov'); show(i); }; ov.appendChild(d); });
+
+addEventListener('keydown', e=>{
+  if (e.target.tagName === 'VIDEO' && (e.key===' ')) return;
+  const k = e.key;
+  if (['ArrowRight','PageDown',' ','ArrowDown'].includes(k)) { e.preventDefault(); show(cur+1); }
+  else if (['ArrowLeft','PageUp','ArrowUp','Backspace'].includes(k)) { e.preventDefault(); show(cur-1); }
+  else if (k==='Home') show(0); else if (k==='End') show(slides.length-1);
+  else if (k==='n'||k==='N') document.body.classList.toggle('notes');
+  else if (k==='o'||k==='O'||k==='Escape') { if (k==='Escape' && !document.body.classList.contains('ov')) return; document.body.classList.toggle('ov'); }
+  else if (k==='f'||k==='F') toggleFs();
+});
+function toggleFs(){ if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+document.getElementById('bPrev').onclick=()=>show(cur-1);
+document.getElementById('bNext').onclick=()=>show(cur+1);
+document.getElementById('bOv').onclick=()=>document.body.classList.toggle('ov');
+document.getElementById('bFs').onclick=toggleFs;
+let mt; addEventListener('mousemove',()=>{ document.body.classList.add('mouse'); clearTimeout(mt); mt=setTimeout(()=>document.body.classList.remove('mouse'),2200); });
+// clicking the page (outside a video or the sandbox) gives keyboard focus back to the slides
+addEventListener('blur',()=>{});
+show((parseInt(location.hash.slice(1))||1)-1, false);
+</script>
+</body>
+</html>

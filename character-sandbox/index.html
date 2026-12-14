@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Character Sandbox</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1f27;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e8eaf0; }
+  canvas { display: block; }
+
+  .panel { position: absolute; background: rgba(18, 21, 28, 0.82); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+  #side { top: 12px; left: 12px; width: 260px; max-height: calc(100% - 24px); overflow-y: auto; }
+  #side h1 { font-size: 15px; margin: 0 0 10px; letter-spacing: 0.02em; }
+  #side h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a92a6;
+    margin: 14px 0 6px; font-weight: 600; }
+  select, button { font: inherit; color: inherit; background: #262b36; border: 1px solid #39404f;
+    border-radius: 6px; padding: 5px 8px; cursor: pointer; }
+  select { width: 100%; }
+  button:hover, select:hover { border-color: #5b6478; }
+  .row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+  .row label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  #stats { color: #a9b0c2; line-height: 1.5; }
+  #stats b { color: #e8eaf0; font-weight: 600; }
+
+  #clips { display: flex; flex-direction: column; gap: 3px; }
+  .clip { display: flex; justify-content: space-between; align-items: center; text-align: left;
+    width: 100%; padding: 5px 8px; background: #20242e; }
+  .clip.active { background: #3a2f5c; border-color: #8a6cf0; }
+  .clip .meta { color: #8a92a6; font-size: 11px; }
+  .key { display: inline-block; min-width: 18px; padding: 0 5px; margin-right: 6px; border-radius: 4px;
+    background: #39404f; color: #e8eaf0; font-size: 11px; text-align: center; font-weight: 600; }
+
+  #help { bottom: 12px; left: 284px; right: 12px; display: flex; gap: 6px 14px;
+    flex-wrap: wrap; justify-content: center; white-space: nowrap; }
+  #padHelp { bottom: 12px; left: 284px; right: 12px; display: none; gap: 6px 14px;
+    flex-wrap: wrap; justify-content: center; white-space: nowrap; }
+  body.pad #padHelp { display: flex; }
+  body.pad #help { display: none; }
+  .raw { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: #a9b0c2; min-height: 16px; }
+  #wizard { top: 50%; left: 50%; transform: translate(-50%, -50%); width: 380px; text-align: center;
+    padding: 22px; display: none; z-index: 5; }
+  #wizard.show { display: block; }
+  #wizard .wizstep { color: #8a92a6; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  #wizard .wizprompt { font-size: 18px; font-weight: 600; margin: 10px 0 6px; }
+  #wizard .sub { color: #8a92a6; font-size: 12px; margin-bottom: 8px; }
+  #padStatus { margin-top: 8px; font-size: 12px; color: #8a92a6; }
+  #padStatus.on { color: #7ee0a1; }
+  #now { top: 12px; right: 12px; min-width: 180px; text-align: right; }
+  #now .clipname { font-size: 15px; font-weight: 600; }
+  #now .sub { color: #8a92a6; font-size: 12px; }
+
+  #drop { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(138,108,240,0.18); border: 3px dashed #8a6cf0; font-size: 22px; pointer-events: none; }
+  #drop.show { display: flex; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #a9b0c2; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+  <div id="side" class="panel">
+    <h1>Character Sandbox</h1>
+    <select id="charSelect"></select>
+    <div class="row">
+      <button id="loadBtn" title="Load any .glb from your computer (or drag one onto the page)">Load GLB…</button>
+      <input id="fileInput" type="file" accept=".glb,.gltf" hidden />
+    </div>
+
+    <h2>Model</h2>
+    <div id="stats">—</div>
+
+    <h2>Animations</h2>
+    <div id="clips"></div>
+
+    <h2>Controller</h2>
+    <div id="padRaw" class="raw">Press any button on your controller</div>
+    <div class="row">
+      <button id="padSetup" title="Map each action to a button on your controller">Set up controller</button>
+      <button id="padReset" title="Forget the custom mapping for this controller">Reset</button>
+    </div>
+
+    <h2>Options</h2>
+    <div class="row"><label><input type="checkbox" id="optSkeleton" /> Show skeleton</label></div>
+    <div class="row"><label><input type="checkbox" id="optFlip" /> Model faces backward (turn 180°)</label></div>
+    <div class="row"><label title="AI models often mark hair and skin as metal, which renders dark and shiny"><input type="checkbox" id="optNoMetal" checked /> Ignore metallic (fixes dark AI materials)</label></div>
+    <div class="row"><label>Anim speed <input type="range" id="optSpeed" min="0.25" max="2" step="0.05" value="1" /></label>
+      <span id="speedVal">1.00×</span></div>
+    <div class="row"><label>Punch/kick speed <input type="range" id="optAttack" min="0.5" max="3" step="0.1" value="1.5" /></label>
+      <span id="attackVal">1.50×</span></div>
+  </div>
+
+  <div id="now" class="panel">
+    <div class="clipname" id="nowClip">—</div>
+    <div class="sub" id="nowSub"></div>
+    <div id="padStatus">🎮 No controller (press any button on it)</div>
+  </div>
+
+  <div id="padHelp" class="panel">
+    <span><span class="key">L-stick</span>move</span>
+    <span><span class="key">R2</span>run</span>
+    <span><span class="key">□</span>punch (×3 combo)</span>
+    <span><span class="key">✕</span>kick</span>
+    <span><span class="key">○</span>get hit</span>
+    <span><span class="key">△</span>jump</span>
+    <span><span class="key">R1</span>emote</span>
+    <span><span class="key">Options / Share</span>next / prev clip</span>
+    <span><span class="key">R-stick</span>camera</span>
+    <span><span class="key">R3</span>camera behind</span>
+  </div>
+  <div id="help" class="panel">
+    <span><span class="key">WASD</span>move</span>
+    <span><span class="key">Shift</span>run</span>
+    <span><span class="key">J</span>punch (×3 combo)</span>
+    <span><span class="key">K</span>kick</span>
+    <span><span class="key">H</span>get hit</span>
+    <span><span class="key">Space</span>jump</span>
+    <span><span class="key">B</span>emote</span>
+    <span><span class="key">1–9</span>play any clip</span>
+    <span><span class="key">Drag</span>orbit camera</span>
+  </div>
+
+  <div id="wizard" class="panel">
+    <div class="wizstep" id="wizStep"></div>
+    <div class="wizprompt" id="wizPrompt"></div>
+    <div class="sub">Not on your controller? Skip it.</div>
+    <div class="row" style="justify-content:center">
+      <button id="wizSkip">Skip</button>
+      <button id="wizCancel">Cancel</button>
+    </div>
+  </div>
+
+  <div id="drop">Drop a .glb to test it</div>
+  <div id="loading">Loading…</div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

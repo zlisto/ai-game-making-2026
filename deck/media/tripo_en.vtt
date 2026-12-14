@@ -1,0 +1,100 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.743
+Today we turn one picture into a 3D fighter you can actually play.
+
+00:00:04.763 --> 00:00:08.352
+Meet Brick, a street brawler we made from scratch.
+
+00:00:08.372 --> 00:00:13.260
+We'll build him in Tripo, and then test him in our own browser game.
+
+00:00:13.980 --> 00:00:15.971
+Step one is the concept art.
+
+00:00:15.991 --> 00:00:24.015
+We asked Google's Gemini image model for a full-body brawler, standing in an A-pose, on a plain grey background.
+
+00:00:24.035 --> 00:00:30.120
+The A-pose matters. Arms out and away from the body make the later steps much easier.
+
+00:00:30.840 --> 00:00:37.454
+Step two. In the Tripo workspace, open Model, and drop the image into the upload box.
+
+00:00:37.474 --> 00:00:43.620
+Tripo can only build what it can see, so a clean, full-body picture works best.
+
+00:00:44.340 --> 00:00:50.154
+Step three. Click Generate. This costs seventy credits, and takes a few minutes.
+
+00:00:50.174 --> 00:00:54.603
+First you see a cloud of points, as the AI guesses the shape.
+
+00:00:54.623 --> 00:00:57.520
+Then the surface and the colors fill in.
+
+00:00:58.240 --> 00:01:00.804
+And here is Brick. He looks great.
+
+00:01:00.824 --> 00:01:03.692
+But look at the numbers in the corner.
+
+00:01:03.712 --> 00:01:05.972
+Almost five million triangles.
+
+00:01:05.992 --> 00:01:10.380
+That's fine for a movie, but far too heavy for a web game.
+
+00:01:10.400 --> 00:01:13.420
+A browser game wants about ten thousand.
+
+00:01:14.140 --> 00:01:19.736
+Step four fixes that. Retopology rebuilds the surface with far fewer pieces.
+
+00:01:19.756 --> 00:01:25.426
+We pick Quad, keep Smart Mesh on, and set the limit to ten thousand polygons.
+
+00:01:25.446 --> 00:01:31.560
+Forty credits later, Brick looks almost the same, but is hundreds of times lighter.
+
+00:01:32.280 --> 00:01:37.904
+Step five is rigging. A rig is a hidden skeleton of bones inside the model.
+
+00:01:37.924 --> 00:01:41.365
+Move a bone, and the skin around it moves too.
+
+00:01:41.385 --> 00:01:48.740
+We choose Humanoid, and Tripo places the hips, spine, arms and legs for us. That's twenty credits.
+
+00:01:49.460 --> 00:01:56.976
+Step six. Animate. Because Brick now has a skeleton, Tripo can play ready-made moves on him.
+
+00:01:56.996 --> 00:02:02.137
+We add idle, walk, run, jump, a punch, a kick, and getting hit.
+
+00:02:02.157 --> 00:02:06.560
+The preset moves are free, and they fit the body well.
+
+00:02:07.280 --> 00:02:16.807
+Step seven. Export. We choose GLB, which is one file that holds the mesh, the textures, the skeleton, and every animation.
+
+00:02:16.827 --> 00:02:21.580
+Turn on the skeleton, select all the animations, and download.
+
+00:02:22.300 --> 00:02:25.954
+Last step. Drop the file into our character sandbox.
+
+00:02:25.974 --> 00:02:30.689
+The game reads the animation names, and wires them to the controls.
+
+00:02:30.709 --> 00:02:34.999
+Walk, run, jump, and kick. Tap punch three times for a combo.
+
+00:02:35.019 --> 00:02:40.440
+Tripo only gave us a left jab, so the game mirrors it to make the right hand.
+
+00:02:41.160 --> 00:02:47.229
+That's the whole pipeline. Image, model, retopology, rig, animate, export, play.
+
+00:02:47.249 --> 00:02:55.220
+About one hundred and thirty credits, and less than half an hour, for a fighter that runs in any browser.

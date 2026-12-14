@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carrot Knockout · Game bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060c;--panel:#0e1524;--wash:#131c2f;--line:#1f2a40;--ink:#eef3ff;--soft:#c9d3e6;--muted:#93a0b8;--pink:#ff2d87;--pink2:#ff6bab;--cyan:#3de7ff;--gold:#ffd166;--r:14px;--display:Orbitron,sans-serif;--body:"Plus Jakarta Sans",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.55 var(--body);background:radial-gradient(1000px 500px at 5% -10%,#ff2d8724,transparent 55%),radial-gradient(900px 480px at 100% 0%,#3de7ff1a,transparent 50%),var(--bg)}
+.shell{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
+.cover{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000}
+.cover img{display:block;width:100%;max-height:440px;object-fit:cover}
+.eyebrow{font-family:var(--display);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--pink);margin:20px 0 6px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,5vw,50px);margin:0 0 6px}
+.tagline{color:var(--pink2);margin:0 0 12px;font-size:18px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.stats span{font-size:13px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;color:var(--soft)}
+nav.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;background:linear-gradient(var(--bg) 78%,transparent);margin-bottom:8px}
+nav.tabs button{flex:none;font:inherit;font-size:14px;font-weight:600;color:var(--soft);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 15px;cursor:pointer}
+nav.tabs button.on{color:#fff;background:var(--pink);border-color:var(--pink)}
+section.tab{display:none} section.tab.on{display:block}
+h2{font-family:var(--display);font-size:24px;margin:10px 0 14px}
+h3{font-family:var(--display);font-size:16px;margin:0 0 6px;letter-spacing:.02em}
+.prose p{margin:6px 0 12px;color:var(--soft)} .prose strong{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.crop{aspect-ratio:3/4;background-repeat:no-repeat;background-color:#070a12}
+.crop.sq{aspect-ratio:1/1} .crop.wide{aspect-ratio:16/9}
+.card .body{padding:12px 14px 16px;font-size:15px}
+.card p{margin:4px 0;color:var(--soft)}
+.tag{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:4px}
+.stat{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.stat b{font-size:12px;font-weight:600;color:var(--gold);background:#ffd16614;border:1px solid #ffd16633;border-radius:999px;padding:2px 9px}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0}
+.box{background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;color:var(--soft)}
+.box b{color:var(--ink)}
+.lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-weight:700}
+.twist{border-left:3px solid var(--pink);background:#ff2d8712}
+.level{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin:0 0 16px;overflow:hidden}
+.level>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:center;padding:12px}
+.level>summary::-webkit-details-marker{display:none}
+.level>summary .crop{border-radius:10px}
+.num{font-family:var(--display);color:var(--pink2);font-size:13px;letter-spacing:.08em}
+.level .inner{padding:0 16px 16px}
+.beat{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.beat .t{font-weight:700;color:var(--ink)} .beat .t span{color:var(--cyan);font-family:var(--display);font-size:12px;letter-spacing:.12em;margin-right:8px}
+.beat .p{color:var(--soft);margin:3px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+th{text-align:left;font-family:var(--display);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--pink);padding:12px 14px;border-bottom:1px solid var(--line)}
+td{padding:10px 14px;border-top:1px solid var(--line);color:var(--soft);vertical-align:top}
+td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+kbd{font:600 12px/1 var(--body);background:#1a2440;border:1px solid #2d3a5c;border-bottom-width:3px;border-radius:6px;padding:3px 7px;color:var(--ink)}
+svg.flow{width:100%;height:auto;background:#070b16;border:1px solid var(--line);border-radius:var(--r)}
+.small{font-size:13px;color:var(--muted)}
+footer{margin-top:40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:640px){.level>summary{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="cover"><img src="deck/img/story_villain.jpg" alt="Bun the boxing rabbit faces the Snake King on a pile of stolen carrots"></div>
+  <p class="eyebrow">Game bible · example</p>
+  <h1 id="title"></h1>
+  <p class="tagline" id="tagline"></p>
+  <div class="stats" id="stats"></div>
+  <nav class="tabs" id="tabs"></nav>
+  <section class="tab" id="tab-story"></section>
+  <section class="tab" id="tab-flow"></section>
+  <section class="tab" id="tab-characters"></section>
+  <section class="tab" id="tab-enemies"></section>
+  <section class="tab" id="tab-items"></section>
+  <section class="tab" id="tab-levels"></section>
+  <section class="tab" id="tab-mechanics"></section>
+  <section class="tab" id="tab-sound"></section>
+  <footer>An example game bible: the one page you make after designing a game and before building it. Every character, item, level and rule in one place, so you and the coding agent build the same game, one level at a time.</footer>
+</div>
+<script>
+// crop(image, natural W, H, region x, y, w, h) -> inline background style showing that region
+const crop = (src, W, H, x, y, w, h) =>
+  `background-image:url(${src});background-size:${(W / w * 100).toFixed(2)}% auto;background-position:${(W === w ? 0 : x / (W - w) * 100).toFixed(2)}% ${(H === h ? 0 : y / (H - h) * 100).toFixed(2)}%`;
+const CH = (x, y, w = 300, h = 400) => crop("deck/img/asset_characters.jpg", 1344, 756, x, y, w, h);
+const IT = (cx, cy) => crop("deck/img/asset_items.jpg", 1344, 756, Math.max(0, cx - 115), Math.min(526, Math.max(0, cy - 115)), 230, 230);
+const LV = (x, y, w, h) => crop("deck/img/asset_levels.jpg", 1344, 756, x, y, w, h);
+
+const G = {
+  title: "Carrot Knockout",
+  tagline: "A small boxing rabbit takes back the night market, one carrot at a time.",
+  story: {
+    logline: "The Snake King stole every carrot in the night market. Bun, a small rabbit with big boxing gloves, is going to win them back.",
+    premise: "Every night the rooftop market glows with lanterns and the smell of noodles. Tonight it went dark: the Snake King and his snakes carried off every carrot to his palace above the city. Grandpa Shell, the old noodle-shop turtle, hands Bun a pair of pink boxing gloves.",
+    setting: "Lantern-lit rooftops of a night market: tin roofs, food stalls, string lights, steam. It gets grander and more dangerous the closer Bun gets to the palace.",
+    tone: "Cute, bouncy and a little cheeky. Danger is real but never scary.",
+    twist: "The Snake King was the market's old boxing champion. He took the carrots because the market forgot him. Bun wins the fight, then invites him back to the ring.",
+    ending: "The carrots come home, the lanterns come back on, and the Snake King becomes Bun's sparring partner.",
+    themes: ["Courage comes in small sizes", "Everyone wants to be remembered", "Practice makes power"]
+  },
+  characters: [
+    { name: "Bun", role: "Hero", desc: "A small white rabbit with oversized pink gloves. Fast, brave, a bit reckless.", stats: ["3 hearts", "Punch, jump, dash"], css: CH(40, 270) },
+    { name: "Grandpa Shell", role: "Mentor · NPC", desc: "Runs the noodle stall. Gives Bun the gloves and a hint before every level.", stats: ["Talks between levels"], css: CH(1010, 280) },
+    { name: "Pip", role: "Ally", desc: "A tiny blue bird who joins after level 1 and pecks snakes Bun can't reach.", stats: ["Joins in level 2"], css: crop("deck/img/prog_strip.jpg", 1493, 640, 520, 260, 180, 240) },
+    { name: "The Snake King", role: "Villain · boss", desc: "Huge, crowned and grumpy. Sits on a mountain of stolen carrots.", stats: ["Final boss"], css: CH(745, 140) }
+  ],
+  enemies: [
+    { name: "Garden snake", where: "Levels 1–3", rule: "Slides back and forth on a fixed path. Touch it and you lose a heart.", stats: ["1 hit", "Slow"], css: CH(225, 270) },
+    { name: "Purple cobra", where: "Levels 2–3", rule: "Stops, rears up, then spits. Dodge the spit, then punch while it recovers.", stats: ["3 hits", "Ranged"], css: CH(460, 250) },
+    { name: "The Snake King", where: "Level 3", rule: "Three phases: tail sweeps, then cobra summons, then a carrot-throwing frenzy. Punch his crown when he is dizzy.", stats: ["10 hits", "3 phases"], css: CH(745, 140) }
+  ],
+  items: [
+    { name: "Pink gloves", kind: "Weapon", desc: "Bun's punch. One hit, short reach.", css: IT(355, 160) },
+    { name: "Fire gloves", kind: "Power-up", desc: "Earned after level 1. Double damage and a flaming combo.", css: IT(670, 150) },
+    { name: "Carrot", kind: "Collectible", desc: "+1 score. Collect 10 to open the level exit.", css: IT(1000, 150) },
+    { name: "Golden carrot", kind: "Secret", desc: "One hidden in every level. Unlocks a costume.", css: IT(360, 380) },
+    { name: "Coin", kind: "Currency", desc: "Spent at Grandpa Shell's stall between levels.", css: IT(670, 380) },
+    { name: "Red potion", kind: "Healing", desc: "Restores one heart.", css: IT(985, 380) },
+    { name: "Lightning orb", kind: "Magic", desc: "Stuns every snake on screen for 3 seconds.", css: IT(350, 600) },
+    { name: "Golden armor", kind: "Power-up", desc: "Earned after level 2. Take two hits per heart.", css: IT(670, 610) }
+  ],
+  levels: [
+    { n: 1, name: "The Quiet Rooftop", sub: "A small rooftop where the heist began", music: "Calm, light and bouncy", earn: "Fire gloves + Pip", css: LV(20, 290, 360, 203),
+      beats: [["Learn", "Jump the small gaps and punch a sleepy snake. Nothing can knock you off."], ["Test", "Snakes now patrol the gaps. Same jump, but timing matters."], ["Boss", "A big snake guards the exit. Punch it three times to get through."]] },
+    { n: 2, name: "Market Street", sub: "Busy stalls, moving platforms, gaps everywhere", music: "Tense, faster, more drums", earn: "Golden armor", css: LV(385, 250, 400, 225),
+      beats: [["Learn", "Ride a moving noodle cart. Pip shows how to peck a snake on a ledge."], ["Test", "Purple cobras spit from across the street. Dodge, then punch."], ["Boss", "The Cobra Captain: dodge his spit, then punch with fire gloves and Pip together."]] },
+    { n: 3, name: "The Carrot Palace", sub: "The Snake King's throne above the city", music: "Epic, full and loud", earn: "The carrots come home", css: LV(815, 230, 490, 276),
+      beats: [["Learn", "Climb the palace stairs using everything you've learned."], ["Test", "The floor tilts and carrots roll down. Catch them or dodge them."], ["Boss", "Boss fight: the Snake King, three phases, then the reveal."]] }
+  ],
+  actions: [["Move", "<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>", "Run around the level"], ["Jump", "<kbd>Space</kbd>", "Clear gaps; press twice for a double jump after level 1"],
+    ["Punch", "<kbd>J</kbd>", "One hit; three in a row is a combo"], ["Dash", "<kbd>Shift</kbd>", "Quick burst that dodges spit"], ["Call Pip", "<kbd>K</kbd>", "Pip pecks the nearest snake (level 2+)"]],
+  power: [["Level 1", "Punch: 1 damage", "Garden snakes (1 hit)"], ["Level 2", "Fire gloves: 2 damage · Pip", "More snakes + cobras (3 hits)"], ["Level 3", "Golden armor · full combo", "Cobras + Snake King (10 hits)"]],
+  music: [["Menu", "Inviting", "Slow, catchy loop"], ["Level 1", "Calm", "Light and bouncy"], ["Level 2", "Tense", "Faster, more drums"], ["Level 3", "Epic", "Full and loud"], ["Win / lose", "Sting", "A 2-second jingle"]],
+  sfx: ["jump", "punch", "hit", "carrot pickup", "coin", "power-up", "cobra spit", "boss roar", "win", "lose"]
+};
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const stats = (a) => `<div class="stat">${a.map((x) => `<b>${esc(x)}</b>`).join("")}</div>`;
+const set = (id, html) => (document.getElementById("tab-" + id).innerHTML = html);
+
+document.getElementById("title").textContent = G.title;
+document.getElementById("tagline").textContent = G.tagline;
+document.getElementById("stats").innerHTML = [`${G.levels.length} levels`, `${G.characters.length} characters`, `${G.enemies.length} enemies`, `${G.items.length} items`, "Browser · Three.js", "Isometric camera"].map((s) => `<span>${s}</span>`).join("");
+
+const s = G.story;
+set("story", `<h2>Story</h2><div class="prose"><p><strong>${esc(s.logline)}</strong></p><p>${esc(s.premise)}</p>
+  <p><strong>Setting.</strong> ${esc(s.setting)}</p><p><strong>Tone.</strong> ${esc(s.tone)}</p></div>
+  <div class="key"><div class="box"><div class="lbl">Why play?</div>Win back the market's carrots</div><div class="box"><div class="lbl">Hero</div><b>Bun</b>, a small boxing rabbit</div>
+  <div class="box"><div class="lbl">Villain</div><b>The Snake King</b></div><div class="box"><div class="lbl">Conflict</div>He stole every carrot in the market</div></div>
+  <div class="box twist"><div class="lbl">Twist</div>${esc(s.twist)}</div>
+  <div class="prose" style="margin-top:14px"><p><strong>Ending.</strong> ${esc(s.ending)}</p><p><strong>Themes.</strong> ${s.themes.map(esc).join(" · ")}</p></div>`);
+
+// flow diagram: screens in order, with lose -> retry loops and power-ups between levels
+const nodes = [["Start menu", 90, "#93a0b8"], ["Cutscene: the heist", 250, "#93a0b8"], ["Level 1 · Quiet Rooftop", 430, "#3de7ff"], ["Level 2 · Market Street", 640, "#3de7ff"], ["Cutscene: the reveal", 820, "#93a0b8"], ["Level 3 · Carrot Palace", 990, "#ff2d87"], ["Win!", 1140, "#ffd166"]];
+const W = 1200, y = 150;
+const box = ([t, x, c]) => `<g><rect x="${x - 78}" y="${y - 30}" width="156" height="60" rx="14" fill="#0e1524" stroke="${c}" stroke-width="2"/>
+  ${t.split(" · ").map((line, i, a) => `<text x="${x}" y="${y + 5 + (i - (a.length - 1) / 2) * 18}" text-anchor="middle" font-size="14" font-weight="${i ? 400 : 700}" fill="#eef3ff">${esc(line)}</text>`).join("")}</g>`;
+const arrows = nodes.slice(0, -1).map(([, x], i) => `<line x1="${x + 80}" y1="${y}" x2="${nodes[i + 1][1] - 82}" y2="${y}" stroke="#ff2d87" stroke-width="2.5" marker-end="url(#ah)"/>`).join("");
+const loops = [430, 640, 990].map((x) => `<path d="M ${x - 30} ${y + 32} C ${x - 40} ${y + 90}, ${x + 40} ${y + 90}, ${x + 30} ${y + 32}" fill="none" stroke="#93a0b8" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#ahg)"/>
+  <text x="${x}" y="${y + 100}" text-anchor="middle" font-size="12" fill="#93a0b8">lose → retry</text>`).join("");
+const earns = [[535, "fire gloves + Pip"], [905, "golden armor"]].map(([x, t]) => `<text x="${x}" y="${y - 46}" text-anchor="middle" font-size="12" fill="#ffd166">+ ${t}</text>`).join("");
+set("flow", `<h2>Game flow</h2><div class="prose"><p>Every screen the player sees, in order. Each level can be lost and retried; each one earns a power-up for the next.</p></div>
+  <svg class="flow" viewBox="0 0 ${W} 280" role="img" aria-label="Game flow from start menu through three levels to the win screen">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff2d87"/></marker>
+  <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#93a0b8"/></marker></defs>
+  <g font-family="Plus Jakarta Sans, sans-serif">${arrows}${loops}${earns}${nodes.map(box).join("")}</g></svg>
+  <p class="small">Cyan: regular levels · pink: boss level · gold: what the player earns on the way.</p>`);
+
+const cards = (list, cls, inner) => `<div class="grid">${list.map((x) => `<article class="card"><div class="crop ${cls}" style="${x.css}" role="img" aria-label="${esc(x.name)}"></div><div class="body">${inner(x)}</div></article>`).join("")}</div>`;
+set("characters", `<h2>Characters</h2>` + cards(G.characters, "", (c) => `<span class="tag">${esc(c.role)}</span><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p>${stats(c.stats)}`));
+set("enemies", `<h2>Enemies</h2><div class="prose"><p>Every enemy has one clear rule the player can learn and beat.</p></div>` + cards(G.enemies, "", (e) => `<span class="tag">${esc(e.where)}</span><h3>${esc(e.name)}</h3><p>${esc(e.rule)}</p>${stats(e.stats)}`));
+set("items", `<h2>Items</h2>` + cards(G.items, "sq", (a) => `<span class="tag">${esc(a.kind)}</span><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p>`));
+set("levels", `<h2>Levels</h2><div class="prose"><p>Each level runs learn → test → boss. Click a level to open it.</p></div>` + G.levels.map((l, i) => `<details class="level" ${i === 0 ? "open" : ""}><summary>
+  <div class="crop wide" style="${l.css}"></div><div><div class="num">LEVEL ${l.n}</div><h3 style="font-size:20px">${esc(l.name)}</h3><div class="small">${esc(l.sub)}</div></div></summary>
+  <div class="inner">${l.beats.map(([t, p]) => `<div class="beat"><div class="t"><span>${t.toUpperCase()}</span></div><div class="p">${esc(p)}</div></div>`).join("")}
+  <div class="key"><div class="box"><div class="lbl">Music</div>${esc(l.music)}</div><div class="box"><div class="lbl">Earned</div><b>${esc(l.earn)}</b></div></div></div></details>`).join(""));
+set("mechanics", `<h2>Mechanics</h2><div class="prose"><p><strong>Core loop.</strong> See the carrot → run and jump → dodge or punch the snake → crunch! +1 → next carrot.</p></div>
+  <table><tr><th>Action</th><th>Key</th><th>What it does</th></tr>${G.actions.map(([a, k, d]) => `<tr><td>${a}</td><td>${k}</td><td>${esc(d)}</td></tr>`).join("")}</table>
+  <h3 style="margin:22px 0 10px">Progression</h3>
+  <table><tr><th>Level</th><th>Player power</th><th>Enemies</th></tr>${G.power.map(([a, b, c]) => `<tr><td>${a}</td><td>${esc(b)}</td><td>${esc(c)}</td></tr>`).join("")}</table>
+  <div class="key" style="margin-top:16px"><div class="box"><div class="lbl">Win</div>Beat the Snake King in level 3</div><div class="box"><div class="lbl">Lose</div>Run out of hearts: restart the level, keep your carrots</div><div class="box"><div class="lbl">Camera</div>Isometric, fixed angle</div></div>`);
+set("sound", `<h2>Sound</h2><table><tr><th>Screen</th><th>Mood</th><th>Music</th></tr>${G.music.map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`).join("")}</table>
+  <h3 style="margin:22px 0 10px">Sound effects</h3><div class="stat">${G.sfx.map((x) => `<b>${esc(x)}</b>`).join("")}</div>
+  <p class="small" style="margin-top:12px">All music and sound effects are made in code with WebAudio, written by the coding agent.</p>`);
+
+const TABS = [["story", "Story"], ["flow", "Flow"], ["characters", "Characters"], ["enemies", "Enemies"], ["items", "Items"], ["levels", "Levels"], ["mechanics", "Mechanics"], ["sound", "Sound"]];
+const nav = document.getElementById("tabs");
+nav.innerHTML = TABS.map(([id, t]) => `<button data-id="${id}">${t}</button>`).join("");
+function activate(id) {
+  document.querySelectorAll("section.tab").forEach((x) => x.classList.toggle("on", x.id === "tab-" + id));
+  nav.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+}
+nav.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) activate(b.dataset.id); });
+activate("story");
+</script>
+</body>
+</html>

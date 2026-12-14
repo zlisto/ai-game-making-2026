@@ -1,0 +1,13 @@
+# Secrets
+.env
+.env.*
+
+# Private documents
+*.pdf
+*.xlsx
+
+# Source project for the Tripo video (the deck uses deck/media/Tripo_video.mp4)
+Tripo_video/
+
+# Unused old model
+character-sandbox/models/dragon_girl_v1.glb
